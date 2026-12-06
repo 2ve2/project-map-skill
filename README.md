@@ -34,7 +34,7 @@ When something breaks, the agent reads the index, opens the one topic file that 
 ```
 
 ```
-/plugin install project-map@project-map-skill
+/plugin install project-map@2ve2
 ```
 
 Then, in your project, ask for it in your own words, for example "build a map of the docs", or run `/project-map:project-map`.
