@@ -1,0 +1,9 @@
+{
+  "name": "project-map",
+  "version": "1.0.0",
+  "description": "Splits growing project docs (status, progress, notes) into small topic files and a one-line-per-topic index, so agents stop re-reading every doc to understand where the project is.",
+  "author": { "name": "2ve2" },
+  "repository": "https://github.com/2ve2/project-map-skill",
+  "license": "MIT",
+  "keywords": ["documentation", "context", "tokens", "project-memory", "agent-skills"]
+}

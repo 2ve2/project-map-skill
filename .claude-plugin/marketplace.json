@@ -1,0 +1,14 @@
+{
+  "name": "project-map-skill",
+  "description": "Marketplace for the project-map skill: keeps project docs cheap for AI agents to read.",
+  "owner": {
+    "name": "2ve2"
+  },
+  "plugins": [
+    {
+      "name": "project-map",
+      "source": "./",
+      "description": "Splits growing project docs into small topic files and an index, so agents stop re-reading every doc."
+    }
+  ]
+}
