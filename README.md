@@ -83,7 +83,16 @@ Tested in 49 fresh Claude Code sessions, on Claude Opus and Claude Haiku. The sa
 | When the skill triggers | Triggered on all 5 requests that needed it and on none of 5 similar requests that didn't (writing a README, adding a status entry, translating the status file, writing code comments, listing open bugs). |
 | Claude Haiku | All 3 builds passed the check script. All answers were correct. With the final version, Haiku read the whole status file to double-check in 1 of 3 runs of the same bug question; in the other two it searched a few lines of it. |
 
-Not tested: OpenAI Codex or other non-Claude models, Windows, and real projects larger than the sample. Two changes came after these tests and have not been through them yet: history files, and finding changes since the last sync by commit (`Sync commit`) instead of by date. The savings grow with the size of your docs. Building the map costs one full read of them.
+Two later changes, history files and finding changes by commit (`Sync commit`) instead of by date, were tested afterwards in 4 more sessions, one per case, on Claude Opus, with the skill installed as a plugin, on a smaller sample project (a 266-line status log):
+
+| Case | Result |
+|---|---|
+| "Update the docs" with committed, uncommitted and untracked changes, and a fix already recorded in its topic file | Picked up all three kinds of change and did not add the already recorded fix a second time. Sync commit and Last synced were updated, and the map passed the check. |
+| Fix a bug when its topic file is at the 100-line limit | Fixed the code, recorded the fix, and moved the 22 oldest fixes to the history file, leaving the topic at 80 lines. The open issue stayed, and the topic was not split. |
+| "Has this happened before?" when the answer is only in the history file | Read the index and the topic file, searched the history file, and answered correctly. It never opened the status file. |
+| Build the map from a long history | Put the older fixes in a history file from the start and passed the check. It moved more than needed (the topic ended at 33 lines), so the Build step now says to keep about 80; that wording has not been re-run. |
+
+Not tested: OpenAI Codex or other non-Claude models, Windows, real projects larger than the sample, and Claude Haiku with the two later changes. The savings grow with the size of your docs. Building the map costs one full read of them.
 
 ## Files
 

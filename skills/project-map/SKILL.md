@@ -87,7 +87,7 @@ Use when `docs/map/INDEX.md` does not exist, or the user asks to build the map. 
 
 Step 1: if the project has no source docs, there is nothing to map: tell the user, and build a map from the code alone only if they ask for it, since it would hold no history or decisions.
 
-Step 3: when a code reference from the source docs no longer exists in the code, correct it, or mark it "(unverified)" if you cannot find what replaced it. If a topic's past issues would take it over 100 lines, put the oldest fixed ones in its history file from the start.
+Step 3: when a code reference from the source docs no longer exists in the code, correct it, or mark it "(unverified)" if you cannot find what replaced it. If a topic's past issues would take it over 100 lines, put the oldest fixed ones in its history file from the start, keeping about 80 lines in the topic as the 100-line rule says.
 
 Step 5: run `python3 <this skill's directory>/scripts/check_map.py <project root>`. It checks the index against the topic files, file lengths, required sections, line-number references and code paths. If Python or the script is not available, check those things by hand.
 
