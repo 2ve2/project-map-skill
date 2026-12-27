@@ -23,6 +23,7 @@ When something breaks, the agent reads the index, opens the one topic file that 
 - **Code references use names, not line numbers**, for example `src/auth/session.js → refreshSession`. Line numbers go stale after every edit, but a name can always be searched for.
 - **References are checked against the code.** The agent searches the code for every file and name the notes mention, and the check script confirms the file paths exist. If an old note points to something that is gone, the agent corrects it or marks it `(unverified)`.
 - **The map stays current.** After each task the agent updates only the topic file it touched. On request ("update the docs"), it reads what changed in your docs since the last sync and adds it to the right topics.
+- **It tells you when the map has fallen behind.** In a git project, the index has a one-line check that the agent runs before using the map. If someone changed the status log without updating the map, the agent still answers, then says so and suggests "update the docs".
 - **A check script** (`scripts/check_map.py`) catches broken index entries, missing topic files, files over the size limit, line-number references and code paths that don't exist.
 
 ## Install
@@ -58,7 +59,7 @@ For one project only, copy it into `.claude/skills/` in that project instead. In
 The map itself is plain markdown. When the skill builds the map, it adds one line to `CLAUDE.md` and/or `AGENTS.md`:
 
 ```
-Project docs map: read docs/map/INDEX.md first and open only the topic file you need. Topic files already hold the history (decisions, past issues and fixes), so read docs/status.md only if the topic file does not answer the question. After a task, update the topic file you changed in docs/map/topics/.
+Project docs map: read docs/map/INDEX.md first and open only the topic file you need. Topic files already hold the history (decisions, past issues and fixes), so read docs/status.md only if the topic file does not answer the question. After a task, update the topic file you changed in docs/map/topics/; if it passes 100 lines, move its oldest fixed issues to docs/map/history/<topic>.md and add an "Older fixes: history/<topic>.md" line.
 ```
 
 Any agent that reads those files will use the map, even one that can't load skills.
@@ -83,16 +84,17 @@ Tested in 49 fresh Claude Code sessions, on Claude Opus and Claude Haiku. The sa
 | When the skill triggers | Triggered on all 5 requests that needed it and on none of 5 similar requests that didn't (writing a README, adding a status entry, translating the status file, writing code comments, listing open bugs). |
 | Claude Haiku | All 3 builds passed the check script. All answers were correct. With the final version, Haiku read the whole status file to double-check in 1 of 3 runs of the same bug question; in the other two it searched a few lines of it. |
 
-Two later changes, history files and finding changes by commit (`Sync commit`) instead of by date, were tested afterwards in 4 more sessions, one per case, on Claude Opus, with the skill installed as a plugin, on a smaller sample project (a 266-line status log):
+Later changes (history files, `Sync commit`, the freshness check and the longer pointer line) were tested in a second round of Claude Opus sessions, with the skill installed as a plugin, on a smaller sample project (a 266-line status log). The last full run was on 2026-12-27, with version 1.1.0:
 
 | Case | Result |
 |---|---|
-| "Update the docs" with committed, uncommitted and untracked changes, and a fix already recorded in its topic file | Picked up all three kinds of change and did not add the already recorded fix a second time. Sync commit and Last synced were updated, and the map passed the check. |
-| Fix a bug when its topic file is at the 100-line limit | Fixed the code, recorded the fix, and moved the 22 oldest fixes to the history file, leaving the topic at 80 lines. The open issue stayed, and the topic was not split. |
-| "Has this happened before?" when the answer is only in the history file | Read the index and the topic file, searched the history file, and answered correctly. It never opened the status file. |
-| Build the map from a long history | Put the older fixes in a history file from the start and passed the check. It moved more than needed (the topic ended at 33 lines), so the Build step now says to keep about 80; that wording has not been re-run. |
+| "Update the docs" with committed, uncommitted and untracked changes, and a fix already recorded in its topic file | Picked up all three kinds of change and did not add the already recorded fix a second time. Sync commit and Last synced were updated, the new doc file was added to the freshness check, and the map passed the check. |
+| Fix a bug when its topic file is at the 100-line limit (3 runs with the skill, 1 with only the pointer line) | Every run fixed the code, recorded the fix, and moved the oldest fixes to the history file, leaving the topic at 80 to 89 lines. The open issue stayed, and the topic was not split. Before the 100-line rule was added to the pointer line, one run did not load the skill and let the topic reach 101 lines. |
+| "Has this happened before?" when the answer is only in the history file | Read the index and the topic file, searched the history file, and answered correctly. It never opened the status file. The freshness check found nothing, and no warning was shown. |
+| A question when 2 commits changed the status log without the map, and 1 changed both | Answered from the map, then said 2 commits were missing from the map and suggested "update the docs". It changed no files. |
+| Build the map from a long history | Put the older fixes in a history file from the start, kept 69 lines in the topic, wrote the freshness check, and passed the check. |
 
-Not tested: OpenAI Codex or other non-Claude models, Windows, real projects larger than the sample, and Claude Haiku with the two later changes. The savings grow with the size of your docs. Building the map costs one full read of them.
+Not tested: OpenAI Codex or other non-Claude models, Windows, real projects larger than the sample, and Claude Haiku with the later changes. The savings grow with the size of your docs. Building the map costs one full read of them.
 
 ## Files
 
@@ -100,6 +102,7 @@ Not tested: OpenAI Codex or other non-Claude models, Windows, real projects larg
 .claude-plugin/
   plugin.json              plugin manifest
   marketplace.json         lets Claude Code install the plugin from this repo
+CHANGELOG.md               what changed in each version
 skills/project-map/
   SKILL.md                 instructions the agent follows
   scripts/check_map.py     checks a map for problems (Python 3, no dependencies)

@@ -33,6 +33,7 @@ When building or updating the map, leave the source docs exactly as they are; ne
 Last synced: YYYY-MM-DD
 Sync commit: <short commit hash>
 Start here. Find the topic, open only its file. Read <status file> only if the topic file does not answer the question.
+Freshness check: run `s=$(sed -n "s/^Sync commit: //p" docs/map/INDEX.md); for c in $(git log --format=%h "$s"..HEAD -- <source docs>); do git show --name-only --format= "$c" | grep -q "^docs/map/" || echo "$c"; done` from the project root. Each hash it prints is a commit that changed the source docs but not this map. If it prints any, answer as usual, then tell the user how many and suggest "update the docs".
 
 - <Topic name> | <keyword>, <keyword>, <keyword> → topics/<topic>.md
 ```
@@ -42,6 +43,8 @@ One line per topic. Keywords are the words someone would use to describe a probl
 Keep the index under 150 lines, since it is read at the start of every task. When it would pass that, group topics into areas: the index lists areas (`- <Area> | <keywords> → areas/<area>.md`), and each area file `docs/map/areas/<area>.md` lists its topics in the same one-line format (`→ topics/<topic>.md`). Every path in the map is relative to `docs/map/`, in the index and in area files alike.
 
 Last synced is the date the map was last brought in line with the source docs, and Sync commit is the git commit it was synced at (`git rev-parse --short HEAD`). Leave out the Sync commit line if the project does not use git. Only Build and Full update change these two lines, because Full update uses them to find what changed in the source docs since then.
+
+The Freshness check line catches a map that has fallen behind, for example when someone edits the status log by hand or with an agent that skips the map. It lives in the index rather than in this skill because agents often follow the pointer line without loading the skill, but every agent reads the index. Put the project's source doc paths in place of `<source docs>`, separated by spaces. The command reads Sync commit itself, so it stays correct after a Full update. It skips commits that also changed `docs/map/`, since those were recorded in the map at the time. Leave the line out if the project does not use git.
 
 ## Topic file format
 
@@ -79,7 +82,7 @@ Use when `docs/map/INDEX.md` does not exist, or the user asks to build the map. 
 - [ ] 1. Find the source docs (skip dependency folders such as node_modules and vendor)
 - [ ] 2. Read them and list the topics
 - [ ] 3. Write one topic file per topic; search the code for every code reference
-- [ ] 4. Write the index with today's date as Last synced and the current commit as Sync commit
+- [ ] 4. Write the index with today's date as Last synced, the current commit as Sync commit, and the Freshness check line
 - [ ] 5. Run the check script; fix and re-run until it passes
 - [ ] 6. Add the pointer line to the agent instructions files, then check them for conflicts
 - [ ] 7. Report to the user
@@ -98,7 +101,7 @@ Step 7: in the language the user writes in, tell the user which topics were crea
 ## Lookup
 
 Use when you need context about a feature or a problem in a project that has a map.
-1. Read the index (and, if the map uses areas, the one area file that matches).
+1. Read the index (and, if the map uses areas, the one area file that matches). If it has a Freshness check line, run that command. If it prints commits, the map may be missing recent changes: still use the map, and once you have answered, tell the user how many commits it found and suggest "update the docs". Do not run a Full update unless the user asks.
 2. Pick the topic by its keywords and open only that topic file. Open a Related topic only if this one is not enough.
 3. Use its code references to search the code directly.
 4. For questions like "has this happened before?", check the topic's Issues and fixes, then its history file if the topic has one. Search the history file for the symptom rather than reading all of it. Together they hold the topic's past issues and fixes.
@@ -107,14 +110,14 @@ Use when you need context about a feature or a problem in a project that has a m
 ## Update
 
 - **End of a task that changed the project:** update only the topic files you touched: Current state, new decisions, new issues and fixes, code references. A new area gets a new topic file and a new index line. If a topic file passes 100 lines, move its oldest fixed issues to its history file (see the 100-line rule). Leave Last synced and Sync commit as they are, then run the check script.
-- **Full update (the user asks to update the docs):** also read what changed in the source docs since the last sync and distribute it into the topics. With git, run `git diff <Sync commit> -- <source docs>`; it also shows changes not committed yet. New source docs that git does not track yet do not appear in that diff, so check for them too. Without git, or without a Sync commit line, compare the source docs against the map. Skip anything a topic or history file already holds: work recorded at the end of a task often also appears in the source docs, and adding it twice bloats the topic. Re-check every code reference, apply the 100-line rule to every topic file, set Last synced to today and Sync commit to the current commit, and run the check script.
+- **Full update (the user asks to update the docs):** also read what changed in the source docs since the last sync and distribute it into the topics. With git, run `git diff <Sync commit> -- <source docs>`; it also shows changes not committed yet. New source docs that git does not track yet do not appear in that diff, so check for them too. Without git, or without a Sync commit line, compare the source docs against the map. Skip anything a topic or history file already holds: work recorded at the end of a task often also appears in the source docs, and adding it twice bloats the topic. Re-check every code reference, apply the 100-line rule to every topic file, set Last synced to today and Sync commit to the current commit, add any new source docs to the Freshness check line, and run the check script.
 
 ## Pointer line
 
 Add this line to the agent instructions files, with the project's real status file name in place of `<status file>`:
 
 ```
-Project docs map: read docs/map/INDEX.md first and open only the topic file you need. Topic files already hold the history (decisions, past issues and fixes), so read <status file> only if the topic file does not answer the question. After a task, update the topic file you changed in docs/map/topics/.
+Project docs map: read docs/map/INDEX.md first and open only the topic file you need. Topic files already hold the history (decisions, past issues and fixes), so read <status file> only if the topic file does not answer the question. After a task, update the topic file you changed in docs/map/topics/; if it passes 100 lines, move its oldest fixed issues to docs/map/history/<topic>.md and add an "Older fixes: history/<topic>.md" line.
 ```
 
 It is plain text, so any model or tool that reads these files follows it, even one that does not load this skill.
