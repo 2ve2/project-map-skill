@@ -54,6 +54,20 @@ For one project only, copy it into `.claude/skills/` in that project instead. In
 
 **Claude.ai:** zip the `skills/project-map` folder and upload it in the Skills section of Claude.ai's settings.
 
+**A specific version.** Each version is a git tag (`v1.0.0`, `v1.1.0`), listed with its changes in [CHANGELOG.md](CHANGELOG.md). To install one, add the tag to the marketplace command:
+
+```
+/plugin marketplace add 2ve2/project-map-skill#v1.0.0
+```
+
+Or, to install by hand, clone that tag:
+
+```bash
+git clone --branch v1.0.0 https://github.com/2ve2/project-map-skill.git
+```
+
+A pinned install does not get updates. To move to a newer version, remove the marketplace and add it again with the new tag.
+
 ## Using it with other agents
 
 The map itself is plain markdown. When the skill builds the map, it adds one line to `CLAUDE.md` and/or `AGENTS.md`:
